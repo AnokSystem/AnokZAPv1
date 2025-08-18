@@ -204,7 +204,24 @@ class NocoDBService {
         whereConditions.push(`(instance,eq,${filters.instance})`);
       }
       if (filters?.status && filters.status !== '') {
-        whereConditions.push(`(status,eq,${filters.status})`);
+        // Mapear status do filtro para os possíveis valores no banco
+        const statusMap: Record<string, string[]> = {
+          'pending': ['pending', 'pendente'],
+          'sent': ['sent', 'enviado'],
+          'delivered': ['delivered', 'entregue', 'Delivered', 'Entregue'],
+          'read': ['read', 'lido', 'Lido'],
+          'error': ['error', 'erro', 'Erro']
+        };
+        
+        const possibleStatuses = statusMap[filters.status] || [filters.status];
+        
+        // Criar condições OR para todos os possíveis valores do status
+        if (possibleStatuses.length === 1) {
+          whereConditions.push(`(status,eq,${possibleStatuses[0]})`);
+        } else {
+          const statusConditions = possibleStatuses.map(status => `(status,eq,${status})`);
+          whereConditions.push(`(${statusConditions.join('~or')})`);
+        }
       }
       
       if (whereConditions.length > 0) {
