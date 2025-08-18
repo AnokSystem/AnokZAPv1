@@ -11,6 +11,7 @@ import { useDashboardStats } from "@/hooks/useDashboardStats";
 
 const Index = () => {
   const [isConfigured, setIsConfigured] = useState(false);
+  const [activeTab, setActiveTab] = useState("dashboard");
   const { stats, refreshStats, isLoading } = useDashboardStats();
 
   useEffect(() => {
@@ -133,7 +134,7 @@ const Index = () => {
         </div>
 
         {/* Tabs para diferentes funcionalidades */}
-        <Tabs defaultValue="dashboard" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
@@ -217,22 +218,14 @@ const Index = () => {
                 <CardContent className="space-y-3">
                   <Button 
                     className="w-full bg-orange-500 hover:bg-orange-600 text-white"
-                    onClick={() => {
-                      const tabsList = document.querySelector('[role="tablist"]');
-                      const instancesTab = tabsList?.querySelector('[value="instances"]') as HTMLElement;
-                      instancesTab?.click();
-                    }}
+                    onClick={() => setActiveTab("instances")}
                   >
                     <Plus className="w-4 h-4 mr-2" />
                     Criar Nova Instância
                   </Button>
                   <Button 
                     className="w-full bg-green-500 hover:bg-green-600 text-white"
-                    onClick={() => {
-                      const tabsList = document.querySelector('[role="tablist"]');
-                      const senderTab = tabsList?.querySelector('[value="sender"]') as HTMLElement;
-                      senderTab?.click();
-                    }}
+                    onClick={() => setActiveTab("sender")}
                   >
                     <Send className="w-4 h-4 mr-2" />
                     Enviar Mensagem
