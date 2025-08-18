@@ -69,28 +69,12 @@ export const MessageHistory = () => {
   };
 
   const filteredMessages = messages.filter(message => {
-    // Filtro de busca (número ou conteúdo)
+    // Filtro de busca (número ou conteúdo) - este fica no frontend para busca em tempo real
     const matchesSearch = searchTerm === '' || 
       message.to.includes(searchTerm) || 
       message.content.toLowerCase().includes(searchTerm.toLowerCase());
     
-    // Filtro de instância
-    const matchesInstance = filters.instance === 'all-instances' || 
-      message.instance === filters.instance;
-    
-    // Filtro de status - normalizar para comparação
-    const normalizedMessageStatus = message.status.toLowerCase();
-    const normalizedFilterStatus = filters.status.toLowerCase();
-    
-    const matchesStatus = filters.status === 'all-status' || 
-      normalizedMessageStatus === normalizedFilterStatus ||
-      // Considerar diferentes formatos de status
-      (normalizedFilterStatus === 'delivered' && (normalizedMessageStatus === 'entregue' || normalizedMessageStatus === 'delivered')) ||
-      (normalizedFilterStatus === 'error' && (normalizedMessageStatus === 'erro' || normalizedMessageStatus === 'error')) ||
-      (normalizedFilterStatus === 'read' && (normalizedMessageStatus === 'lido' || normalizedMessageStatus === 'read')) ||
-      (normalizedFilterStatus === 'sent' && (normalizedMessageStatus === 'enviado' || normalizedMessageStatus === 'sent'));
-    
-    return matchesSearch && matchesInstance && matchesStatus;
+    return matchesSearch;
   });
 
   // Debug log para verificar os dados das mensagens
