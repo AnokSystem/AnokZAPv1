@@ -7,7 +7,6 @@ let loadingMessages = false; // Flag global para evitar múltiplas chamadas
 export const useMessages = (filters?: { instance?: string; status?: string }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentFilters, setCurrentFilters] = useState(filters);
   const { toast } = useToast();
 
   const loadMessages = useCallback(async () => {
@@ -21,7 +20,7 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
       setIsLoading(true);
       
       // Convert "all" values to empty strings for the API
-      const apiFilters = filters && typeof filters === 'object' && filters.instance && filters.status ? {
+      const apiFilters = filters ? {
         instance: filters.instance === 'all-instances' ? '' : filters.instance,
         status: filters.status === 'all-status' ? '' : filters.status
       } : undefined;
@@ -115,22 +114,10 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
     }
   }, [loadMessages]);
 
-  // Detectar mudanças nos filtros e recarregar
-  useEffect(() => {
-    if (JSON.stringify(currentFilters) !== JSON.stringify(filters)) {
-      setCurrentFilters(filters);
-      const timeoutId = setTimeout(() => {
-        loadMessages();
-      }, 300); // Debounce de 300ms
-      
-      return () => clearTimeout(timeoutId);
-    }
-  }, [filters, currentFilters, loadMessages]);
-
-  // Carregar mensagens na inicialização
+  // Carregar mensagens quando os filtros mudarem
   useEffect(() => {
     loadMessages();
-  }, []);
+  }, [filters?.instance, filters?.status, loadMessages]);
 
   return {
     messages,
