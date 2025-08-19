@@ -619,7 +619,9 @@ class NocoDBService {
       throw new Error(`Erro ao enviar mensagem: ${response.statusText} - ${errorData}`);
     }
 
-    return response.json();
+    const result = await response.json();
+    console.log('Resultado da API:', result);
+    return result;
   }
 
   // Helper: Convert file to base64

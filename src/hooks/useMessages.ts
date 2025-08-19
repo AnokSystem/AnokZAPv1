@@ -68,15 +68,6 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
       }
 
       // Salvar mensagem no banco como pendente e obter o ID
-      console.log('Criando mensagem no banco...', {
-        instance: messageData.instance,
-        to: messageData.to,
-        type: messageData.type,
-        content: messageData.content,
-        caption: messageData.caption,
-        status: 'pending',
-      });
-      
       const createdMessage = await nocoDBService.createMessage({
         instance: messageData.instance,
         to: messageData.to,
@@ -86,15 +77,12 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
         status: 'pending',
       });
 
-      console.log('Mensagem criada no banco:', createdMessage);
-
       // Adicionar o ID da mensagem ao payload para o webhook
       payload.messageId = createdMessage.id;
 
-      console.log('Payload para webhook:', payload);
-
       // Enviar através da Evolution API
-      await nocoDBService.sendMessage(payload);
+      const result = await nocoDBService.sendMessage(payload);
+      console.log('Mensagem enviada com sucesso:', result);
 
       toast({
         title: "Sucesso",
