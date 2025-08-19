@@ -575,6 +575,7 @@ class NocoDBService {
     to: string;
     type: 'text' | 'image';
     message: { text?: string; caption?: string; file?: string };
+    messageId?: string;
   }): Promise<any> {
     let endpoint = '';
     let body: any = {};
@@ -584,6 +585,7 @@ class NocoDBService {
       body = {
         number: payload.to.replace(/\D/g, ''), // Remove caracteres não numéricos
         text: payload.message.text,
+        messageId: payload.messageId, // ID da mensagem criada no banco
       };
     } else if (payload.type === 'image') {
       endpoint = `https://api.anok.com.br/message/sendMedia/${payload.instance}`;
@@ -593,6 +595,7 @@ class NocoDBService {
         mimetype: 'image/jpeg',
         caption: payload.message.caption || '',
         media: payload.message.file, // Base64 da imagem
+        messageId: payload.messageId, // ID da mensagem criada no banco
       };
     }
 

@@ -67,8 +67,8 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
         };
       }
 
-      // Salvar mensagem no banco como pendente
-      await nocoDBService.createMessage({
+      // Salvar mensagem no banco como pendente e obter o ID
+      const createdMessage = await nocoDBService.createMessage({
         instance: messageData.instance,
         to: messageData.to,
         type: messageData.type,
@@ -76,6 +76,9 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
         caption: messageData.caption,
         status: 'pending',
       });
+
+      // Adicionar o ID da mensagem ao payload para o webhook
+      payload.messageId = createdMessage.id;
 
       // Enviar através da Evolution API
       await nocoDBService.sendMessage(payload);
