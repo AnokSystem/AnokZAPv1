@@ -50,6 +50,11 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
   }) => {
     setIsLoading(true);
     try {
+      // Verificar se a instância está conectada antes de tentar enviar
+      const instanceData = await nocoDBService.getInstanceStatus(messageData.instance);
+      if (!instanceData || instanceData.connectionStatus !== 'open') {
+        throw new Error(`A instância ${messageData.instance} não está conectada ao WhatsApp. Status: ${instanceData?.connectionStatus || 'não encontrada'}`);
+      }
       // Preparar payload para a API
       let payload: any = {
         instance: messageData.instance,

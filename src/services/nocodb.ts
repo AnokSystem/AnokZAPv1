@@ -567,6 +567,27 @@ class NocoDBService {
     return response.json();
   }
 
+  // Instance Status Check
+  async getInstanceStatus(instanceName: string): Promise<any> {
+    try {
+      const response = await fetch(`https://api.anok.com.br/instance/fetchInstances?instanceName=${instanceName}`, {
+        headers: {
+          'apiKey': '1767f45eb87ab7b9727862fb255bae6a',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erro ao verificar status da instância: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      return data.length > 0 ? data[0] : null;
+    } catch (error) {
+      console.error('Erro ao verificar status da instância:', error);
+      return null;
+    }
+  }
+
   // Message Dispatch - Envio através da Evolution API
   async sendMessage(payload: {
     instance: string;
