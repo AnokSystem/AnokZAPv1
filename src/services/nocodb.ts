@@ -602,26 +602,40 @@ class NocoDBService {
     console.log('Enviando para:', endpoint);
     console.log('Body da requisição:', body);
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'apiKey': '1767f45eb87ab7b9727862fb255bae6a',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
+    try {
+      // Criar AbortController para timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 segundos timeout
 
-    console.log('Resposta da API:', response.status, response.statusText);
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'apiKey': '1767f45eb87ab7b9727862fb255bae6a',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
 
-    if (!response.ok) {
-      const errorData = await response.text();
-      console.error('Erro ao enviar mensagem:', errorData);
-      throw new Error(`Erro ao enviar mensagem: ${response.statusText} - ${errorData}`);
+      clearTimeout(timeoutId);
+      console.log('Resposta da API:', response.status, response.statusText);
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('Erro ao enviar mensagem:', errorData);
+        throw new Error(`Erro ao enviar mensagem: ${response.statusText} - ${errorData}`);
+      }
+
+      const result = await response.json();
+      console.log('Resultado da API:', result);
+      return result;
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        console.error('Timeout na requisição para a API');
+        throw new Error('Timeout na requisição para a API - verifique se a instância está conectada');
+      }
+      throw error;
     }
-
-    const result = await response.json();
-    console.log('Resultado da API:', result);
-    return result;
   }
 
   // Helper: Convert file to base64
