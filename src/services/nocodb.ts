@@ -599,6 +599,9 @@ class NocoDBService {
       };
     }
 
+    console.log('Enviando para:', endpoint);
+    console.log('Body da requisição:', body);
+
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -607,6 +610,8 @@ class NocoDBService {
       },
       body: JSON.stringify(body),
     });
+
+    console.log('Resposta da API:', response.status, response.statusText);
 
     if (!response.ok) {
       const errorData = await response.text();
