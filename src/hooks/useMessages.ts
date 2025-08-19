@@ -55,23 +55,6 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
       if (!instanceData || instanceData.connectionStatus !== 'open') {
         throw new Error(`A instância ${messageData.instance} não está conectada ao WhatsApp. Status: ${instanceData?.connectionStatus || 'não encontrada'}`);
       }
-      // Preparar payload para a API
-      let payload: any = {
-        instance: messageData.instance,
-        to: messageData.to,
-        type: messageData.type,
-      };
-
-      if (messageData.type === 'text') {
-        payload.message = { text: messageData.content };
-      } else if (messageData.type === 'image' && messageData.file) {
-        const base64File = await nocoDBService.fileToBase64(messageData.file);
-        payload.message = {
-          caption: messageData.caption || '',
-          file: base64File,
-        };
-      }
-
       // Salvar mensagem no banco como pendente e obter o ID
       const createdMessage = await nocoDBService.createMessage({
         instance: messageData.instance,
@@ -81,12 +64,54 @@ export const useMessages = (filters?: { instance?: string; status?: string }) =>
         caption: messageData.caption,
         status: 'pending',
       });
+      // Buscar dados completos da instância para obter o callback
+      const instances = await nocoDBService.getInstances();
+      const selectedInstance = instances.find(inst => inst.instanceName === messageData.instance);
+      
+      if (!selectedInstance) {
+        throw new Error('Instância não encontrada');
+      }
 
-      // Adicionar o ID da mensagem ao payload para o webhook
-      payload.messageId = createdMessage.id;
+      // Preparar payload para o webhook do n8n (mesmo usado no envio em massa)
+      let messagePayload: any = {};
+      
+      if (messageData.type === 'text') {
+        messagePayload = { text: messageData.content };
+      } else if (messageData.type === 'image' && messageData.file) {
+        const base64File = await nocoDBService.fileToBase64(messageData.file);
+        messagePayload = {
+          caption: messageData.caption || '',
+          file: base64File,
+        };
+      }
 
-      // Enviar através da Evolution API
-      const result = await nocoDBService.sendMessage(payload);
+      const payload = {
+        instance: messageData.instance,
+        instanceName: selectedInstance.instanceName,
+        callbackNumber: selectedInstance.callbackNumber,
+        contacts: [messageData.to],
+        messages: [{
+          type: messageData.type,
+          message: messagePayload,
+          delaySeconds: 0,
+          messageId: createdMessage.id, // ID da mensagem criada no banco
+        }],
+      };
+
+      // Enviar para o mesmo webhook usado no envio em massa
+      const response = await fetch('https://webhook.anok.com.br/webhook/disparo-zap', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erro ao enviar mensagem: ${response.statusText}`);
+      }
+
+      const result = await response.json();
       console.log('Mensagem enviada com sucesso:', result);
 
       toast({
